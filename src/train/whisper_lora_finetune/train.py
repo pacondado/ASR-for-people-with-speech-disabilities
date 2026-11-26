@@ -19,6 +19,15 @@ from whisper_finetune.cli import parse_args
 from whisper_finetune.data import TRAIN_SPLIT, VAL_SPLIT, export_splits, load_and_split, prepare_dataset
 from whisper_finetune.evaluation import evaluate_per_phrase
 from whisper_finetune.long_audio import LongAudioHandler
+from whisper_finetune.memory import (
+    EXIT_OUT_OF_MEMORY,
+    PHASE_EVALUATION,
+    PHASE_LOADING,
+    PHASE_SEGMENTATION,
+    PHASE_TRAINING,
+    is_out_of_memory,
+    report_out_of_memory,
+)
 from whisper_finetune.modeling import apply_lora, load_model, load_processor
 from whisper_finetune.training import build_trainer, log_step_estimation
 from whisper_finetune.utils import build_output_dir, detect_device, log_section, save_json, setup_logging
@@ -29,6 +38,19 @@ logger = logging.getLogger("train")
 def main(argv: Sequence[str] | None = None) -> int:
     setup_logging()
     cfg = parse_args(argv)
+
+    # Where the run is, so an out-of-memory error can be explained.
+    state = {"phase": PHASE_LOADING, "output_dir": None}
+    try:
+        return run(cfg, state)
+    except Exception as error:  # noqa: BLE001 - only memory errors are handled
+        if not is_out_of_memory(error):
+            raise
+        report_out_of_memory(cfg, state["phase"], state["output_dir"])
+        return EXIT_OUT_OF_MEMORY
+
+
+def run(cfg, state: dict) -> int:
     set_seed(cfg.data.seed)
 
     log_section(
@@ -51,6 +73,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     # ---- Data -----------------------------------------------------------
+    state["phase"] = PHASE_SEGMENTATION
     long_audio = LongAudioHandler(cfg.data, cfg.model.language)
     splits = load_and_split(cfg.data, long_audio)
     long_audio.close()  # free the segmentation ASR model before training
@@ -61,6 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         cfg.lora.r, cfg.lora.alpha, cfg.training.learning_rate,
     )
     output_dir.mkdir(parents=True, exist_ok=False)
+    state["output_dir"] = output_dir
     logger.info("Output directory: %s", output_dir)
 
     save_json(cfg.to_dict(), output_dir / "run_config.json")
@@ -75,16 +99,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     val_dataset = prepare_dataset(splits[VAL_SPLIT], processor, cfg.data)
 
     # ---- Model ----------------------------------------------------------
+    state["phase"] = PHASE_LOADING
     model = apply_lora(load_model(cfg.model), cfg.lora)
 
     # ---- Training -------------------------------------------------------
     log_step_estimation(n_train, cfg.training)
     trainer = build_trainer(model, processor, train_dataset, val_dataset, cfg.training, output_dir)
 
+    state["phase"] = PHASE_TRAINING
     train_result = trainer.train()
     trainer.log_metrics("train", train_result.metrics)
     trainer.save_metrics("train", train_result.metrics)
 
+    state["phase"] = PHASE_EVALUATION
     eval_metrics = trainer.evaluate()
     trainer.log_metrics("eval", eval_metrics)
     trainer.save_metrics("eval", eval_metrics)

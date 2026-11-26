@@ -11,15 +11,14 @@ import re
 from collections import Counter
 from functools import partial
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
-from datasets import Audio, Dataset, DatasetDict, Value
+from datasets import Dataset, DatasetDict
 from transformers import WhisperProcessor
 
 from .config import MAX_TARGET_LENGTH, SAMPLING_RATE, DataConfig
-from .long_audio import LONG_COLUMN, SOURCE_COLUMN, LongAudioHandler
+from .long_audio import LONG_COLUMN, SOURCE_COLUMN, LongAudioHandler, load_audio
 
 logger = logging.getLogger(__name__)
 
@@ -284,25 +283,20 @@ def export_splits(splits: DatasetDict, output_dir: str | Path) -> None:
 # Feature extraction
 # ---------------------------------------------------------------------------
 
-def _audio_to_array(audio: Any) -> tuple[np.ndarray, int]:
-    """Return (samples, sampling_rate) for both `datasets` < 4 (dict) and >= 4 (AudioDecoder)."""
-    if isinstance(audio, dict):
-        return np.asarray(audio["array"]), int(audio["sampling_rate"])
-    samples = audio.get_all_samples()
-    return samples.data.mean(dim=0).numpy(), int(samples.sample_rate)
-
-
 def _prepare_example(
     example: dict,
     processor: WhisperProcessor,
     audio_column: str,
     text_column: str,
 ) -> dict:
-    array, sampling_rate = _audio_to_array(example[audio_column])
+    # Audio is read directly from the file (16 kHz, mono) with librosa/soundfile
+    # instead of the `datasets` Audio feature, which in recent versions needs
+    # torchcodec and the FFmpeg shared libraries.
+    array = load_audio(example[audio_column])
 
     features = processor.feature_extractor(
         array,
-        sampling_rate=sampling_rate,
+        sampling_rate=SAMPLING_RATE,
         return_attention_mask=True,
     )
     labels = processor.tokenizer(
@@ -318,11 +312,7 @@ def _prepare_example(
 
 
 def prepare_dataset(dataset: Dataset, processor: WhisperProcessor, cfg: DataConfig) -> Dataset:
-    """Decode audio at 16 kHz, compute log-Mel features and tokenize transcriptions."""
-    # Recent `datasets` versions read CSV text as `large_string`, which cannot be
-    # cast directly to `Audio`; normalise to `string` first.
-    dataset = dataset.cast_column(cfg.audio_column, Value("string"))
-    dataset = dataset.cast_column(cfg.audio_column, Audio(sampling_rate=SAMPLING_RATE))
+    """Load audio at 16 kHz, compute log-Mel features and tokenize transcriptions."""
     return dataset.map(
         partial(
             _prepare_example,

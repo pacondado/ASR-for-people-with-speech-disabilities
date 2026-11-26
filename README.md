@@ -72,8 +72,15 @@ Also: [Why do it yourself](#why-do-it-yourself) · [Make it yours](#make-it-your
 Check that you have:
 
 - **A suitable computer.** A Mac with an Apple chip (M1, M2, M3, M4…), or a computer with an
-  NVIDIA graphics card. Not sure? On a Mac, open the Apple menu → *About This Mac*: if it says "Chip Apple M…",
-  you're good. Developed and tested on Apple Silicon Macs.
+  NVIDIA graphics card. Developed and tested on Apple Silicon Macs.
+- **Enough memory for the graphics: 32 GB recommended.**
+  - **Mac:** Apple chips share the same memory between the processor and the graphics
+    (*unified memory*), so this is the computer's total memory. Open the Apple menu →
+    *About This Mac*: it should show "Chip Apple M…" and "Memory 32 GB" or more.
+  - **NVIDIA:** what counts is the memory of the graphics card (*VRAM*), not the computer's.
+    In a terminal, run `nvidia-smi` and look at the memory column (e.g. `32607MiB` ≈ 32 GB).
+  - **Less memory?** You can still try: use `--model medium` or `--model small`, and add
+    `--batch-size 1 --grad-accum 16` if training stops with `NOT ENOUGH MEMORY`.
 - **Free disk space** for Whisper and the models you train.
 - **An internet connection** for the installation and the first training (to download Whisper).
 - **A microphone** (a phone or a headset is fine) and a quiet room.
@@ -125,7 +132,7 @@ Copy and paste, one block at a time:
 
 ```bash
 # Create the box and enter it
-conda create -n whisper-lora python=3.10 -y
+conda create -n whisper-lora python=3.11 -y
 conda activate whisper-lora
 ```
 
@@ -164,11 +171,17 @@ about 750. More recordings usually give better results.
   is free).
 - Give the files **simple names**: `rec_0001.wav`, `rec_0002.wav`, …
 
-**Recording from the terminal (Linux).** You can also record directly with `ffmpeg`, which was
-installed in step 1:
+**Recording from the terminal (Linux and macOS).** You can also record directly with `ffmpeg`,
+which was installed in step 1. Use the command for your system:
 
 ```bash
+# Linux
 ffmpeg -f alsa -i default -ac 1 -ar 16000 -c:a pcm_s16le rec_0001.wav
+```
+
+```bash
+# macOS
+ffmpeg -f avfoundation -i ":0" -ac 1 -ar 16000 -c:a pcm_s16le rec_0001.wav
 ```
 
 Start speaking after you press Enter, and press `q` to stop the recording. Then repeat with the
@@ -176,17 +189,24 @@ next name (`rec_0002.wav`, …), or `t0001.wav`, `t0002.wav`, … for the test r
 
 | Part of the command | What it means |
 |---|---|
-| `-f alsa -i default` | Record from the computer's default microphone. |
+| `-f alsa -i default` (Linux) | Record from the computer's default microphone. |
+| `-f avfoundation -i ":0"` (macOS) | Record from microphone number 0, usually the built-in one (no video). |
 | `-ac 1` | One channel (mono). |
 | `-ar 16000` | 16 000 samples per second, the rate Whisper uses. |
 | `-c:a pcm_s16le` | Standard uncompressed WAV (16-bit). |
 | `rec_0001.wav` | Name of the file to create. |
 
-If you get `Unknown input format: 'alsa'`, install the system version of ffmpeg
-(`sudo apt install ffmpeg` on Ubuntu/Debian) and run the command again.
+If something doesn't work:
+
+- **Linux**, `Unknown input format: 'alsa'`: install the system version of ffmpeg
+  (`sudo apt install ffmpeg` on Ubuntu/Debian) and run the command again.
+- **macOS**, the first time: allow the **Terminal** to use the microphone when asked (or in
+  *System Settings → Privacy & Security → Microphone*). If the recording is silent, or you use an
+  external microphone, list the microphones with
+  `ffmpeg -f avfoundation -list_devices true -i ""` and replace the `0` in `":0"` with the number
+  of yours.
 
 Put all the recordings in the folder `data/train/audio/` inside the project.
-
 > **Keep some recordings apart for testing.** Record an extra 50 to 100 different sentences and
 > don't use them for training: in [step 5](#step-5-test) they show whether the model really
 > learned, or just memorised.

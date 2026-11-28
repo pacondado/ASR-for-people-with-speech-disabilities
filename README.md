@@ -1,4 +1,4 @@
-# Whisper LoRA Fine-tuning
+# ASR for People with Speech Disabilities
 
 **Teach speech recognition to understand your speech. Do it yourself, on your own computer, in your own language.**
 

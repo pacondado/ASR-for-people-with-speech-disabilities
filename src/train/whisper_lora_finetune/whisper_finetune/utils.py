@@ -45,6 +45,41 @@ def silence_whisper_attention_mask_warning() -> None:
     )
 
 
+# Harmless notices printed by Transformers 5 during validation. They come
+# from the library itself, not from this project, and do not change results:
+#  * generation_config + suppress_tokens: an announcement of a future API change.
+#  * clean_up_tokenization_spaces ignored: Transformers correctly skips a
+#    clean-up step that would damage Whisper's text.
+_TRANSFORMERS_NOTICES = (
+    "Passing `generation_config` together with generation-related",
+    "Ignoring clean_up_tokenization_spaces=True for BPE tokenizer",
+)
+
+
+def silence_transformers_notices() -> None:
+    """Hide harmless Transformers notices that are not caused by this code."""
+    drop = _DropMessages(*_TRANSFORMERS_NOTICES)
+    try:
+        from transformers.utils import logging as hf_logging
+
+        hf_logging.get_logger("transformers")  # make sure its handler exists
+    except Exception:  # noqa: BLE001
+        pass
+    # Filter on the loggers that emit them: works whatever handler or format
+    # (e.g. the "[transformers]" prefix) the installed version uses.
+    for name in (
+        "transformers.generation.utils",
+        "transformers.tokenization_utils_tokenizers",
+        "transformers.tokenization_utils_base",
+        "transformers.models.whisper.generation_whisper",
+    ):
+        logging.getLogger(name).addFilter(drop)
+    # A filter on a handler applies to messages from every transformers module.
+    for name in ("transformers", ""):
+        for handler in logging.getLogger(name).handlers:
+            handler.addFilter(drop)
+
+
 def setup_logging(level: int = logging.INFO) -> None:
     logging.basicConfig(
         level=level,
@@ -52,6 +87,19 @@ def setup_logging(level: int = logging.INFO) -> None:
         datefmt="%Y-%m-%d %H:%M:%S",
     )
     silence_whisper_attention_mask_warning()
+    silence_transformers_notices()
+    silence_http_requests()
+
+
+# Libraries that log every request to the Hugging Face Hub at INFO level
+# (e.g. a config check each time a checkpoint is saved). Only show problems.
+_HTTP_LOGGERS = ("httpx", "httpx2", "httpcore", "urllib3")
+
+
+def silence_http_requests() -> None:
+    """Hide routine Hugging Face Hub request logs; warnings and errors still show."""
+    for name in _HTTP_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 def log_section(title: str, items: Mapping[str, Any] | None = None) -> None:

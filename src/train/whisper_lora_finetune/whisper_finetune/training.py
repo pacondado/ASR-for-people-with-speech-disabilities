@@ -53,7 +53,6 @@ def build_training_args(cfg: TrainingConfig, output_dir: Path) -> Seq2SeqTrainin
         warmup_steps=cfg.warmup_steps,
         weight_decay=cfg.weight_decay,
         # Logging
-        logging_dir=str(output_dir / "logs"),
         logging_steps=cfg.logging_steps,
         # Evaluation
         predict_with_generate=True,
@@ -81,6 +80,10 @@ def build_training_args(cfg: TrainingConfig, output_dir: Path) -> Seq2SeqTrainin
         else "evaluation_strategy"
     )
     kwargs[strategy_key] = "epoch"
+
+    # `logging_dir` was removed in Transformers 5 (logs go to output_dir).
+    if _accepts(Seq2SeqTrainingArguments.__init__, "logging_dir"):
+        kwargs["logging_dir"] = str(output_dir / "logs")
 
     # Drop options removed in newer Transformers releases (e.g. `logging_dir` in v5).
     supported = inspect.signature(Seq2SeqTrainingArguments.__init__).parameters

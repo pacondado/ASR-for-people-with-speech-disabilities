@@ -7,10 +7,14 @@ constants, so a command line override reaches the decoder.
 """
 
 import gc
+import logging
 import os
 
 import torch
 import librosa
+import transformers
+
+from packaging.version import Version
 
 from transformers import (
     WhisperForConditionalGeneration,
@@ -20,6 +24,55 @@ from transformers import (
 from peft import PeftModel
 
 from .settings import resolve_model_name
+
+
+# ============================================================
+# HARMLESS TRANSFORMERS NOTICES
+# ============================================================
+# Transformers 5 prints these during generation. They come from the
+# library itself (Whisper's own generate() and the tokenizer settings
+# shipped by OpenAI), not from this code, and do not change results.
+
+_NOTICES = (
+    "Passing `generation_config` together with generation-related",
+    "Ignoring clean_up_tokenization_spaces=True for BPE tokenizer",
+)
+
+
+class _DropNotices(logging.Filter):
+    def filter(self, record):
+        message = record.getMessage()
+        return not any(notice in message for notice in _NOTICES)
+
+
+for _name in (
+    "transformers.generation.utils",
+    "transformers.tokenization_utils_tokenizers",
+    "transformers.tokenization_utils_base",
+    "transformers.models.whisper.generation_whisper",
+):
+    logging.getLogger(_name).addFilter(_DropNotices())
+
+
+# ============================================================
+# TRANSFORMERS COMPATIBILITY
+# ============================================================
+
+def dtype_kwargs(dtype):
+    """
+    Keyword that sets the weight precision in `from_pretrained()`.
+
+    Transformers 4.56 renamed `torch_dtype` to `dtype`. Since
+    Transformers 5, models are loaded in the precision stored in the
+    checkpoint unless one is given (whisper-large-v3 is stored in
+    float16, while the audio features are float32), so float32 is
+    always requested explicitly.
+    """
+
+    if Version(transformers.__version__) >= Version("4.56"):
+        return {"dtype": dtype}
+
+    return {"torch_dtype": dtype}
 
 
 # ============================================================
@@ -141,7 +194,8 @@ def load_processor(settings):
 
 def load_base_model(settings, device):
     model = WhisperForConditionalGeneration.from_pretrained(
-        resolve_model_name(settings.MODEL_NAME)
+        resolve_model_name(settings.MODEL_NAME),
+        **dtype_kwargs(torch.float32),
     )
 
     configure_generation(model, settings)
@@ -161,7 +215,8 @@ def load_lora_model(settings, device):
         )
 
     base = WhisperForConditionalGeneration.from_pretrained(
-        resolve_model_name(settings.MODEL_NAME)
+        resolve_model_name(settings.MODEL_NAME),
+        **dtype_kwargs(torch.float32),
     )
 
     model = PeftModel.from_pretrained(

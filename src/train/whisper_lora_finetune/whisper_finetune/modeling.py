@@ -6,9 +6,12 @@ from __future__ import annotations
 
 import logging
 
+import torch
+
 from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
+from .compat import dtype_kwargs
 from .config import LoraSettings, ModelConfig
 
 logger = logging.getLogger(__name__)
@@ -21,7 +24,8 @@ def load_processor(cfg: ModelConfig) -> WhisperProcessor:
 
 def load_model(cfg: ModelConfig) -> WhisperForConditionalGeneration:
     logger.info("Loading model: %s", cfg.checkpoint)
-    model = WhisperForConditionalGeneration.from_pretrained(cfg.checkpoint)
+    # Train in float32 (see compat.dtype_kwargs: Transformers 5 would keep float16).
+    model = WhisperForConditionalGeneration.from_pretrained(cfg.checkpoint, **dtype_kwargs(torch.float32))
     configure_generation(model, cfg)
     return model
 

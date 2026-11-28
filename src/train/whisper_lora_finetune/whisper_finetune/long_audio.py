@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 from datasets import Dataset
 
+from .compat import dtype_kwargs
 from .config import SAMPLING_RATE, SUPPORTED_MODELS, DataConfig
 from .segmentation import Word, align_reference, choose_segments
 from .utils import detect_device
@@ -76,7 +77,7 @@ def build_transcriber(model_size: str, language: str, device: str | None, batch_
         "automatic-speech-recognition",
         model=SUPPORTED_MODELS[model_size],
         device=device,
-        torch_dtype=torch.float16 if device == "cuda" else torch.float32,
+        **dtype_kwargs(torch.float16 if device == "cuda" else torch.float32),
     )
     logger.info("Segmentation ASR model %s on %s", SUPPORTED_MODELS[model_size], device)
 

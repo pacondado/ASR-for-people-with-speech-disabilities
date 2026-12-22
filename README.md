@@ -507,9 +507,12 @@ This project is meant to be **taken apart, changed and improved**. Some ideas:
 python src/evaluation/evaluation/compare_results.py output_whisper/MODEL_A.json output_whisper/MODEL_B.json --normalize
 ```
 
-> **Good to know:** training twice with exactly the same settings gives slightly different
-> results (it starts from random values). Don't choose settings from a single try: repeat the
-> best ones with `--seed 1`, `--seed 2`, … and compare.
+> **Good to know:** some choices in training are random, such as which sentences are used for
+> checking and the starting values of the model. The **seed** fixes those choices: with the
+> same seed, the same data and the same settings, training can be repeated with the same
+> sentence split and almost the same result (graphics chips can still cause tiny differences).
+> If you need to replicate an experiment, choose a seed, for example `--seed 7`, and write it
+> down.
 
 **Ideas for projects:** dictation for someone who can't type easily, subtitles for a family
 video, voice commands for a home-made assistant, a speech-therapy progress diary, support for a

@@ -657,6 +657,14 @@ journal:
 
 If you use this project in your work, please cite this paper.
 
+## Community replications
+
+People who have used this guide to build speech recognition for their own voice:
+
+- **[josh-turbo](https://github.com/clockworksquirrel/josh-turbo-whisper)** by Josh Craig ([@clockworksquirrel](https://github.com/clockworksquirrel)). Josh has cerebral palsy and dysarthric speech. He fine-tuned Whisper large-v3-turbo on his own voice notes and openly shared his model ([Hugging Face](https://huggingface.co/clockworkhr/josh-turbo-whisper)) and his dataset ([Hugging Face](https://huggingface.co/datasets/clockworkhr/josh-dysarthric-speech), [Kaggle](https://www.kaggle.com/datasets/clockworkhr01/josh-dysarthric-speech)). Thank you, Josh!
+
+Have you trained a model for your own speech with this guide? We would love to hear about it. Send us a message and we will add your project here.
+
 ## License
 
 **MIT License** — Copyright © 2026 Paulo Condado. You can use, change and share this code freely;

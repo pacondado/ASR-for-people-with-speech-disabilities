@@ -59,3 +59,8 @@ for model in "${MODELS[@]}"; do
 done
 
 echo "Done: $total runs, $failed failed. Logs in $LOG_DIR/"
+
+# Tell the caller (e.g. an unattended job) if any run failed.
+if [ "$failed" -ne 0 ]; then
+  exit 1
+fi

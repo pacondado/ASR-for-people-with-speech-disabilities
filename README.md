@@ -81,6 +81,9 @@ Check that you have:
     In a terminal, run `nvidia-smi` and look at the memory column (e.g. `32607MiB` ≈ 32 GB).
   - **Less memory?** You can still try: use `--model medium` or `--model small`, and add
     `--batch-size 1 --grad-accum 16` if training stops with `NOT ENOUGH MEMORY`.
+  - **Example: memory use on a 16 GB NVIDIA card (Linux).** [@codeman101](https://github.com/codeman101)
+    measured a single training step with `small`, `medium` and `large-v3`. A complete training can
+    need more: [see the report](docs/nvidia-memory-report.md).
 - **Free disk space** for Whisper and the models you train.
 - **An internet connection** for the installation and the first training (to download Whisper).
 - **A microphone** (a phone or a headset is fine) and a quiet room.

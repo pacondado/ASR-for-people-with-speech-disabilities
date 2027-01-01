@@ -19,4 +19,4 @@ I used pretrained safetensors weights, Python 3.12.16, PyTorch 2.8.0+cu128, Tran
  
 Peak memory was measured with `torch.cuda.max_memory_allocated()` and `max_memory_reserved()` after resetting the peaks before the training forward pass. Each run used a fresh process with the model and input tensors on CUDA. The update included the backward pass and the optimizer step.
  
-These are single-step PyTorch observations on a 16 GB card. Longer labels, gradient accumulation, generation and evaluation can change memory use. I did not test the full training pipeline, speech accuracy or real voices. The figures may help inform a Linux compatibility note, with the limitations above.
+These are single-step PyTorch observations on a 16 GB card. Longer labels, gradient accumulation, generation and evaluation can change memory use. I did not test the full training pipeline, speech accuracy or real voices. 

@@ -13,6 +13,7 @@ SUPPORTED_MODELS: dict[str, str] = {
     "small": "openai/whisper-small",
     "medium": "openai/whisper-medium",
     "large-v3": "openai/whisper-large-v3",
+    "large-v3-turbo": "openai/whisper-large-v3-turbo",
 }
 
 # Whisper expects 16 kHz mono audio.

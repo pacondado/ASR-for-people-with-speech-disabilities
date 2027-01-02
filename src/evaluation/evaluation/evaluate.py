@@ -10,7 +10,7 @@ corpus, then writes everything to JSON.
 
 Usage:
 
-    python src/evaluation/evaluate.py \\
+    python src/evaluation/evaluation/evaluate.py  \\
         --model output_whisper/lora_weights \\
         --data data/test
 

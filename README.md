@@ -358,7 +358,7 @@ python src/train/whisper_lora_finetune/train.py \
     --model large-v3 \
     --language pt \
     --val-ratio 0.15 \
-    --seed 2026 \
+    --seed 3 \
     --epochs 13 \
     --group-by-text \
     --early-stopping-patience 4 \

@@ -149,7 +149,7 @@ pip install torchcodec epitran
 **Done.** Each time you open a new terminal to use this project, first run:
 
 ```bash
-cd ~/Documents/whisper-lora-finetuning
+cd ~/Documents/ASR-for-people-with-speech-disabilities-main
 conda activate whisper-lora
 ```
 

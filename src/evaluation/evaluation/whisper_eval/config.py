@@ -18,6 +18,7 @@ SUPPORTED_MODELS = {
     "small": "openai/whisper-small",
     "medium": "openai/whisper-medium",
     "large-v3": "openai/whisper-large-v3",
+    "large-v3-turbo": "openai/whisper-large-v3-turbo",
 }
 
 # Overridden by --base-model. Must be the model the LoRA adapter was

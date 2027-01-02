@@ -2,7 +2,7 @@
 # License: MIT
 """Command line interface.
 
-    python src/evaluation/evaluate.py \\
+    python src/evaluation/evaluation/evaluate.py \\
         --model output_whisper/lora_weights \\
         --data data/test
 """
@@ -29,7 +29,7 @@ def build_parser():
             f"  {AUDIO_SUBDIR}/<speaker>/  one audio subdirectory per speaker\n"
             "\n"
             "Example:\n"
-            "  python src/evaluation/evaluate.py \\\n"
+            "  python src/evaluation/evaluation/evaluate.py \\\n"
             "      --model output_whisper/lora_weights \\\n"
             "      --data data/test\n"
         ),

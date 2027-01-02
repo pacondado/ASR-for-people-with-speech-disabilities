@@ -3,7 +3,7 @@
 """Default configuration.
 
 Every value here can be overridden on the command line; see cli.py or
-run `python src/evaluation/evaluate.py --help`. The defaults are what
+run `python src/evaluation/evaluation/evaluate.py --help`. The defaults are what
 you get when a flag is omitted.
 """
 

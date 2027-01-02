@@ -123,7 +123,7 @@ Click the green **Code** button at the top of this page → **Download ZIP**, an
 example into your *Documents* folder. Then, in the terminal, go to that folder:
 
 ```bash
-cd ~/Documents/whisper-lora-finetuning
+cd ~/Documents/ASR-for-people-with-speech-disabilities-main
 ```
 
 (Adjust the folder name if yours is different. Tip: type `cd ` with a space and drag the folder

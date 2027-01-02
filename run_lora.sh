@@ -10,6 +10,7 @@
 #     bash run_lora.sh
 
 MODELS=(medium large-v3)          # medium first: it is faster
+LANGUAGE=pt                       # language code of the recordings (pt, en, es, ...)
 RANKS=(2 4 8 16)
 LEARNING_RATES=(3e-5 4e-5 5e-5)
 
@@ -36,6 +37,7 @@ for model in "${MODELS[@]}"; do
         --dataset data/train/data.csv \
         --audio-dir data/train/audio/ \
         --model "$model" \
+        --language "$LANGUAGE" \
         --val-ratio 0.15 \
         --seed 3 \
         --epochs 13 \

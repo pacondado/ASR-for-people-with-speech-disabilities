@@ -31,7 +31,8 @@ _OOM_MESSAGES = (
     "failed to allocate",
 )
 
-_SMALLER_MODEL = {"large-v3": "medium", "medium": "small"}
+#_SMALLER_MODEL = {"large-v3": "medium", "medium": "small"}
+_SMALLER_MODEL = {"large-v3": "large-v3-turbo", "large-v3-turbo": "medium", "medium": "small"}
 
 PHASE_SEGMENTATION = "segmenting long recordings"
 PHASE_LOADING = "loading the model"

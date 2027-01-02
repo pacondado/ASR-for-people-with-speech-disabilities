@@ -405,8 +405,8 @@ t0002.wav,"Amanhã de manhã, vou limpar os vidros."
 
 ### 5.2 Run the test
 
-Replace the folder name with yours from step 4.3, and use the **same model size** (`medium` or
-`large-v3`) and **language** as in training:
+Replace the folder name with yours from step 4.3, and use the **same model size** (`medium`,
+`large-v3` or `large-v3-turbo`) and **language** as in training:
 
 ```bash
 python src/evaluation/evaluation/evaluate.py \
@@ -501,6 +501,7 @@ This project is meant to be **taken apart, changed and improved**. Some ideas:
 |---|---|---|
 | More recordings | Record more sentences and train again. | The most effective improvement of all. |
 | A bigger model | `--model large-v3` (and `--base-model large-v3` in the test). | More accurate, but slower. |
+| A lighter large model | `--model large-v3-turbo` (and `--base-model large-v3-turbo` in the test). | About half the size of `large-v3`. |
 | Other settings | Change `--lora-r`, `--lora-alpha` (keep it 2 × r) and `--learning-rate`. | Each person's speech is different. |
 | Many settings at once | Edit the lists at the top of `run_lora.sh` and run `bash run_lora.sh`. | Trains every combination while you sleep. |
 
@@ -577,7 +578,7 @@ Run `python src/train/whisper_lora_finetune/train.py --help` for the complete li
 | `--dataset` | — | CSV with `audio` and `text` columns; split automatically into training and validation. |
 | `--train-csv` / `--val-csv` | — | Use your own validation file instead of `--dataset`. |
 | `--audio-dir` | `audio` | Folder with the audio files. |
-| `--model` | `medium` | `small`, `medium` or `large-v3`. |
+| `--model` | `medium` | `small`, `medium`, `large-v3` or `large-v3-turbo`. |
 | `--language` | `pt` | Language code. |
 | `--val-ratio` | `0.2` | Share of the data used for validation. |
 | `--seed` | `42` | Makes the split and training reproducible. |
@@ -606,7 +607,7 @@ Run `python src/evaluation/evaluation/evaluate.py --help` for the complete list.
 
 | Option | What it does |
 |---|---|
-| `--base-model` | `small`, `medium` or `large-v3` — same as in training. |
+| `--base-model` | `small`, `medium`, `large-v3` or `large-v3-turbo` — same as in training. |
 | `--model` | The `lora_weights` folder of your model. |
 | `--data` | Folder with `test.csv` and `audio/<your name>/`. |
 | `--test-csv` | Use a test CSV located elsewhere. |

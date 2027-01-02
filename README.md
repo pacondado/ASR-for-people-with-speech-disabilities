@@ -503,7 +503,7 @@ This project is meant to be **taken apart, changed and improved**. Some ideas:
 | A bigger model | `--model large-v3` (and `--base-model large-v3` in the test). | More accurate, but slower. |
 | A lighter large model | `--model large-v3-turbo` (and `--base-model large-v3-turbo` in the test). | About half the size of `large-v3`. |
 | Other settings | Change `--lora-r`, `--lora-alpha` (keep it 2 × r) and `--learning-rate`. | Each person's speech is different. |
-| Many settings at once | Edit the lists at the top of `run_lora.sh` and run `bash run_lora.sh`. | Trains every combination while you sleep. |
+| Many settings at once | Edit `LANGUAGE` and the lists at the top of `run_lora.sh` and run `bash run_lora.sh` (Mac and Linux). | Trains every combination while you sleep. |
 
 **Compare two models** and see whether one is really better or just lucky:
 
@@ -640,6 +640,7 @@ rate (PER) uses European Portuguese rules by default; for other languages set `E
 ├── data/
 │   ├── train/   (data.csv + audio/)
 │   └── test/    (test.csv + audio/<your name>/)
+├── docs/                            # reports from the community
 ├── run_lora.sh                      # train many settings at once
 └── LICENSE
 ```
